@@ -100,7 +100,7 @@ async function renderSearchView(params = null) {
     }
 
     // Función interna para ejecutar la búsqueda
-    const executeSearch = async (query, genre) => {
+    const executeSearch = async (query, genre, genreName = '') => {
         appState.search.query = query;
         appState.search.genre = genre;
 
@@ -110,7 +110,9 @@ async function renderSearchView(params = null) {
         resultsWrapper.appendChild(loader);
 
         try {
-            const results = await AnimeService.search(query, genre);
+            const genreObj = appState.search.genresList.find(g => String(g.mal_id) === String(genre));
+            const resolvedGenreName = genreObj ? genreObj.name : genreName;
+            const results = await AnimeService.search(query, genre, resolvedGenreName);
             appState.search.results = results;
 
             resultsWrapper.innerHTML = '';
@@ -132,8 +134,8 @@ async function renderSearchView(params = null) {
     genreFilter.addEventListener('filter-change', (e) => executeSearch(appState.search.query, e.detail));
 
     // Mostrar resultados previos o hacer búsqueda inicial si venimos de un tag
-    if (params && params.genreId) {
-        executeSearch('', params.genreId);
+    if (params && (params.genreId || params.genreName)) {
+        executeSearch('', params.genreId || '', params.genreName || '');
     } else if (appState.search.results.length > 0) {
         // Restaurar grilla sin llamar a la API
         const grid = document.createElement('anime-grid');
@@ -188,8 +190,8 @@ document.addEventListener('back-click', () => {
 
 // Señal desde los tags de género en AnimeDetail
 document.addEventListener('genre-click', (e) => {
-    // Al hacer clic en un género, vamos a la vista de búsqueda con ese ID
-    switchView('search', { genreId: e.detail.id });
+    // Al hacer clic en un género, vamos a la vista de búsqueda con ese género
+    switchView('search', { genreId: e.detail.id, genreName: e.detail.name });
 });
 
 // 5. INICIALIZACIÓN
