@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeHub - Taller de Componentes</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --bg-dark: #121212;
+            --bg-panel: #1e1e1e;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+
+        /* Layout del Banco de Pruebas */
+        .workshop-header {
+            background: var(--primary);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .section {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            border-bottom: 1px solid #333;
+        }
+
+        .section h2 {
+            color: var(--primary);
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            margin-bottom: 30px;
+        }
+
+        /* Contenedores de prueba */
+        .demo-box {
+            background: var(--bg-panel);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* Monitor de Eventos */
+        .event-monitor {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 250px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            z-index: 2000;
+        }
+
+        .monitor-header {
+            background: var(--primary);
+            padding: 8px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .monitor-body {
+            padding: 10px;
+            overflow-y: auto;
+            flex-grow: 1;
+            color: #0f0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="workshop-header">
+        <h1>AnimeHub Component Workshop</h1>
+        <p>Entorno de pruebas para Átomos y Moléculas</p>
+    </header>
+
+    <nav-bar id="navbar-test"></nav-bar>
+
+    <main>
+        <section class="section">
+            <h2>1. Átomos (Componentes Base)</h2>
+            <div class="grid-3">
+                <div class="demo-box">
+                    <h3>Loading States</h3>
+                    <loading-state></loading-state>
+                    <loading-state style="--spinner-color: #00b894;" message="Verde personalizado..."></loading-state>
+                </div>
+                <div class="demo-box">
+                    <h3>Error States</h3>
+                    <error-state id="error-demo"></error-state>
+                </div>
+                <div class="demo-box">
+                    <h3>Anime Card</h3>
+                    <div style="width: 200px; margin: 0 auto;">
+                        <anime-card id="single-card-test"></anime-card>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>2. Moléculas (Interacción y Datos)</h2>
+
+            <div class="demo-box">
+                <h3>Búsqueda y Filtros</h3>
+                <div style="display: flex; gap: 20px; align-items: flex-end;">
+                    <search-bar id="search-demo" style="flex-grow: 1;"></search-bar>
+                    <genre-filter id="filter-demo"></genre-filter>
+                </div>
+                <p style="font-size: 12px; color: #888; margin-top: 10px;">
+                    * Escribe rápido en el buscador para probar el <b>Debounce (500ms)</b> requerido.
+                </p>
+            </div>
+
+            <div class="demo-box">
+                <h3>Anime Grid (Contenedor Dinámico)</h3>
+                <div style="margin-bottom: 20px;">
+                    <button onclick="fillGrid()">Cargar 8 tarjetas</button>
+                    <button onclick="emptyGrid()">Limpiar grilla</button>
+                </div>
+                <anime-grid id="grid-demo"></anime-grid>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>3. Organismos (Vistas y Layouts)</h2>
+            <div class="demo-box">
+                <h3>Anime Detail (Vista Completa)</h3>
+                <anime-detail id="detail-demo"></anime-detail>
+            </div>
+        </section>
+    </main>
+
+    <div class="event-monitor">
+        <div class="monitor-header"><span>Event Log</span> <button
+                onclick="document.querySelector('.monitor-body').innerHTML=''">Limpiar</button></div>
+        <div class="monitor-body" id="event-log"></div>
+    </div>
+
+    <script src="LoadingState.js"></script>
+    <script src="ErrorState.js"></script>
+    <script src="AnimeCard.js"></script>
+    <script src="NavBar.js"></script>
+    <script src="SearchBar.js"></script>
+    <script src="GenreFilter.js"></script>
+    <script src="AnimeGrid.js"></script>
+    <script src="AnimeDetail.js"></script>
+
+    <script>
+        const logger = document.getElementById('event-log');
+        const log = (source, msg) => {
+            const time = new Date().toLocaleTimeString();
+            logger.innerHTML = `<div>[${time}] <b>${source}</b>: ${msg}</div>` + logger.innerHTML;
+        };
+
+        // --- Configuración de Eventos ---
+
+        // Navbar
+        document.getElementById('navbar-test').addEventListener('navigate', (e) => log('NAVBAR', `Ruta: ${e.detail}`));
+
+        // Error Retry
+        document.getElementById('error-demo').addEventListener('retry', () => log('ERROR', 'Botón reintentar presionado'));
+
+        // Search Debounce
+        document.getElementById('search-demo').addEventListener('search', (e) => log('SEARCH', `Query: "${e.detail}"`));
+
+        // Genre Filter
+        document.getElementById('filter-demo').addEventListener('filter-change', (e) => log('FILTER', `ID Género: ${e.detail}`));
+
+        // Grid e interacción de burbujeo
+        document.getElementById('grid-demo').addEventListener('card-click', (e) => log('GRID > CARD', `ID Anime: ${e.detail}`));
+
+        // Anime Detail - Botón Volver
+        document.getElementById('detail-demo').addEventListener('back-click', () => log('DETAIL', 'Botón volver presionado'));
+
+        // Escuchar clics en géneros desde el detalle
+        document.querySelector('anime-detail').addEventListener('genre-click', (e) => {
+            const { id, name } = e.detail;
+            log('DETAIL > GENRE', `Filtrar por: ${name} (ID: ${id})`);
+        });
+
+        // --- Simulación de Datos ---
+        const fakeData = {
+            mal_id: 1,
+            title: "Bebop de Cowboy",
+            images: { jpg: { large_image_url: "https://cdn.myanimelist.net/images/anime/4/19644.jpg" } },
+            score: 8.75,
+            synopsis: "Un grupo de cazarrecompensas viaja por el espacio..."
+        };
+
+        // Poblar card individual
+        document.getElementById('single-card-test').data = fakeData;
+
+        // Funciones de Grilla
+        function fillGrid() {
+            const list = Array(8).fill(fakeData).map((d, i) => ({ ...d, mal_id: i, title: `${d.title} #${i + 1}` }));
+            document.getElementById('grid-demo').animes = list;
+            log('GRID', 'Poblada con 8 elementos');
+        }
+
+        function emptyGrid() {
+            document.getElementById('grid-demo').animes = [];
+            log('GRID', 'Vaciada (Estado vacío)');
+        }
+
+        // Poblar Detalle (Vista de prueba)
+        const detailData = {
+            ...fakeData,
+            title_english: "Cowboy Bebop (Full Edition)",
+            status: "Finished Airing",
+            genres: [
+                { mal_id: 1, name: "Action" },
+                { mal_id: 2, name: "Sci-Fi" },
+                { mal_id: 3, name: "Space" }
+            ]
+        };
+        document.getElementById('detail-demo').data = detailData;
+    </script>
+</body>
+
+</html>
