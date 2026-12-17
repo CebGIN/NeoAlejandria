@@ -4,6 +4,8 @@
 
 Este proyecto ha sido desarrollado íntegramente con **Web Components (Vanilla JS)** bajo un paradigma de programación modular y reactiva.
 
+**Demo en vivo:** [neo-alejandria.vercel.app](https://neo-alejandria.vercel.app)
+
 ---
 
 ## ✨ Características Principales
@@ -30,7 +32,8 @@ Cada elemento de la interfaz es un componente autónomo reasignable (`<anime-car
 El "cerebro" de la app gestiona un estado centralizado (`appState`) que controla la vista actual, la pila de navegación y los resultados de búsqueda previos. Esto permite una experiencia de usuario sin recargas de página.
 
 ### 3. Capa de Datos (`api.js`)
-Configurada para interactuar con la **Jikan API (V4)**. 
+Configurada para interactuar con la **Jikan API (V4)** y con **AniList (GraphQL)** como respaldo automático para top, búsqueda y detalle cuando Jikan falla o está saturada.
+- **Respaldo AniList:** Los resultados de AniList se traducen a la forma de Jikan para reutilizar los mismos componentes.
 - **Gestión de Sesión:** Implementa un `currentDataController` que aborta peticiones previas si el usuario realiza una nueva acción rápida.
 - **Caché Local:** Los géneros se cargan una sola vez y se almacenan en el estado de la aplicación para optimizar el rendimiento.
 
@@ -39,7 +42,7 @@ Configurada para interactuar con la **Jikan API (V4)**.
 ## 📁 Estructura del Proyecto
 
 ```bash
-Proyecto_2/
+NeoAlejandria/
 ├── CGINComponents/       # Catálogo de Web Components (UI)
 │   ├── AnimeCard.js      # Tarjeta individual con efecto hover
 │   ├── AnimeDetail.js    # Vista detallada del anime
@@ -48,8 +51,8 @@ Proyecto_2/
 │   ├── SearchBar.js      # Componente de búsqueda reactivo
 │   ├── GenreFilter.js    # Filtro de categorías
 │   └── Loading/Error/    # Estados de carga y error visuales
-├── api.js                # Servicio de comunicación con la API
-├── app.js                # Controlador principal (Router/Router)
+├── api.js                # Servicio de comunicación con Jikan/AniList
+├── app.js                # Controlador principal (Router)
 ├── style.css             # Design System (Variables y Reset)
 └── index.html            # Punto de entrada de la aplicación
 ```
@@ -75,4 +78,4 @@ La aplicación utiliza un sistema de diseño basado en variables de CSS3 localiz
 
 ---
 
-> **Nota:** Este proyecto utiliza datos proporcionados por [Jikan API](https://jikan.moe/), una API no oficial de MyAnimeList.
+> **Nota:** Este proyecto utiliza datos proporcionados por [Jikan API](https://jikan.moe/), una API no oficial de MyAnimeList, con [AniList](https://anilist.co/) como fuente de respaldo.
